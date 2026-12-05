@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apprendre ensemble</title>
+  <style>
+    :root {
+      --ink: #213a34;
+      --green: #285c4b;
+      --mint: #e5f1e9;
+      --cream: #fbf8f0;
+      --gold: #d7ae61;
+      --white: #fff;
+      --muted: #68776f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--cream);
+      color: var(--ink);
+      font: 16px/1.55 system-ui, sans-serif;
+    }
+
+    header {
+      padding: 24px 18px;
+      background: var(--green);
+      color: white;
+      text-align: center;
+    }
+
+    header h1 { margin: 0 0 4px; }
+
+    main {
+      width: min(900px, 100%);
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    section, .panel {
+      margin: 16px 0;
+      padding: 20px;
+      border: 1px solid #dce5dc;
+      border-radius: 18px;
+      background: var(--white);
+    }
+
+    h2, h3 { color: var(--green); }
+    h2 { margin-top: 0; }
+
+    button, .button {
+      display: inline-block;
+      margin: 5px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--green);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      border: 1px solid #cbd9ce;
+      background: var(--mint);
+      color: var(--ink);
+    }
+
+    button:hover { filter: brightness(.95); }
+
+    .hidden { display: none !important; }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .options label {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--cream);
+    }
+
+    .flashcard {
+      display: flex;
+      min-height: 270px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin: 18px auto;
+      padding: 28px;
+      border: 2px solid #e6d7b7;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #fff, #f4f7ef);
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 24px #213a3410;
+    }
+
+    .arabic {
+      margin: 12px;
+      font-size: 3rem;
+      direction: rtl;
+    }
+
+    .meaning { font-size: 1.3rem; font-weight: 650; }
+    .muted { color: var(--muted); }
+    .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .progress { text-align: center; color: var(--muted); }
+    a { color: var(--green); }
+  </style>
+</head>
+
+<body>
+<header>
+  <h1>Apprendre ensemble</h1>
+  <div>Un espace simple pour apprendre, réviser et réfléchir</div>
+</header>
+
+<main>
+  <section id="menu">
+    <h2>Bienvenue</h2>
+    <p>
+      D'après Abû Hurayrah (qu'Allah l'agrée), le Messager d'Allah (que la paix et le salut soit sur lui) a dit : « Certes, Allah possède quatre-vingt-dix-neuf noms, cent moins un. Quiconque les cerne, les dénombre [connaît et agit conformément à leurs sens] entrera au Paradis ! »
+    </p>
+    <div class="row">
+      <button onclick="showSection('setup')">Étudier les noms d’Allah</button>
+    </div>
+  </section>
+
+  <section id="setup" class="hidden">
+    <h2>Choisir les cartes</h2>
+    <p class="muted">Coche les noms que tu souhaites travailler.</p>
+    <div class="row">
+      <button class="secondary" onclick="selectAll(true)">Tout sélectionner</button>
+      <button class="secondary" onclick="selectAll(false)">Tout désélectionner</button>
+    </div>
+    <div id="names-list" class="options"></div>
+
+    <h3>Options</h3>
+    <label><input type="checkbox" id="shuffle" checked> Mélanger les cartes</label>
+
+    <h3>Face affichée en premier</h3>
+    <label><input type="radio" name="side" value="front" checked> Nom en arabe et phonétique</label><br>
+    <label><input type="radio" name="side" value="back"> Traduction</label>
+
+    <div class="row">
+      <button onclick="startStudy(false)">Commencer</button>
+      <button class="secondary" onclick="showSection('menu')">Retour au menu</button>
+    </div>
+  </section>
+
+  <section id="study" class="hidden">
+    <h2>Cartes</h2>
+    <div class="row">
+      <button class="secondary" onclick="showSection('setup')">Retour au choix des cartes</button>
+    </div>
+    <div id="progress" class="progress"></div>
+    <div id="card" class="flashcard" role="button" tabindex="0"
+         onclick="flipCard()" onkeydown="if(event.key==='Enter') flipCard()">
+    </div>
+    <p class="muted" style="text-align:center">Appuie sur la carte pour la retourner.</p>
+    <div class="row">
+      <button class="secondary" onclick="markCard(false)">À revoir</button>
+      <button onclick="markCard(true)">Je connais</button>
+    </div>
+  </section>
+
+  <section id="finish" class="hidden">
+    <h2>Session terminée</h2>
+    <p id="summary"></p>
+    <div class="row">
+      <button onclick="reviewUnknown()">Revoir les cartes à revoir</button>
+      <button class="secondary" onclick="showSection('setup')">Choisir d’autres cartes</button>
+    </div>
+  </section>
+
+  <section class="muted">
+    <small>
+      Les cartes de démonstration s’inspirent de la page
+      <a href="https://www.nisafoundation.ca/fr/99-names-of-allah"
+         target="_blank" rel="noopener">Nisa Foundation</a>.
+    </small>
+  </section>
+</main>
+
+<script>
+  // Les 99 noms, dans l'ordre de la page Nisa Foundation.
+  const names = [
+    { id: 1, arabic: "ٱلرَّحْمَٰنُ", transliteration: "Ar-Rahman",
+      meaning: "Le Tout Miséricordieux",
+      use: "Une traduction française possible. On peut évoquer cet attribut dans une réflexion ou une invocation, sans supposer qu’une formule particulière soit obligatoire." },
+    { id: 2, arabic: "ٱلرَّحِيمُ", transliteration: "Ar-Raheem",
+      meaning: "Le Très Miséricordieux",
+      use: "Une traduction française possible. Le sens est lié à la miséricorde divine ; les formulations et nuances peuvent varier selon les sources." },
+    { id: 3, arabic: "ٱلْمَلِكُ", transliteration: "Al-Malik",
+      meaning: "Le Roi, le Souverain",
+      use: "Peut accompagner une réflexion sur la souveraineté divine." },
+    { id: 4, arabic: "ٱلْقُدُّوسُ", transliteration: "Al-Quddus",
+      meaning: "Le Saint, le Pur",
+      use: "Peut accompagner une réflexion sur la perfection et la transcendance divines." },
+    { id: 5, arabic: "ٱلسَّلَامُ", transliteration: "As-Salaam",
+      meaning: "La Source de paix",
+      use: "Peut inspirer une réflexion autour de la paix et de la sécurité." },
+    { id: 6, arabic: "ٱلْمُؤْمِنُ", transliteration: "Al-Mu’min",
+      meaning: "Celui qui accorde la sécurité",
+      use: "Sens proposé à titre d’étude ; les traductions peuvent différer." },
+    { id: 7, arabic: "ٱلْمُهَيْمِنُ", transliteration: "Al-Muhaymin",
+      meaning: "Le Gardien, le Protecteur",
+      use: "Celui qui témoigne sur toute la création et protège tout ce qui existe." },
+    { id: 8, arabic: "ٱلْعَزِيزُ", transliteration: "Al-‘Aziz",
+      meaning: "Le Tout-Puissant, l’Invincible",
+      use: "Peut accompagner une réflexion sur la puissance et la dignité divines." },
+    { id: 9, arabic: "ٱلْجَبَّارُ", transliteration: "Al-Jabbar",
+      meaning: "Le Contraignant, le Réparateur",
+      use: "Celui qui contraint et restaure, qui répare ce qui est brisé." },
+    { id: 10, arabic: "ٱلْمُتَكَبِّرُ", transliteration: "Al-Mutakabbir",
+      meaning: "Le Suprême, le Majestueux",
+      use: "Celui qui est suprêmement grand, avec une grandeur qui Lui appartient seul." },
+    { id: 11, arabic: "ٱلْخَالِقُ", transliteration: "Al-Khaliq",
+      meaning: "Le Créateur",
+      use: "Peut accompagner une réflexion sur la création." },
+    { id: 12, arabic: "ٱلْبَارِئُ", transliteration: "Al-Bari’",
+      meaning: "L’Originateur, le Producteur",
+      use: "Celui qui fait évoluer et fait exister les choses à partir du néant." },
+    { id: 13, arabic: "ٱلْمُصَوِّرُ", transliteration: "Al-Musawwir",
+      meaning: "Le Formateur, le Façonneur",
+      use: "Celui qui façonne et forme la création dans des formes et des couleurs parfaites." },
+    { id: 14, arabic: "ٱلْغَفَّارُ", transliteration: "Al-Ghaffar",
+      meaning: "L’Absoluteur, le Pardonneur",
+      use: "Celui qui pardonne les péchés à plusieurs reprises et dissimule les fautes." },
+    { id: 15, arabic: "ٱلْقَهَّارُ", transliteration: "Al-Qahhar",
+      meaning: "Le Dompteur, le Dominant",
+      use: "Celui qui domine toutes choses et a le pouvoir sur toute la création." },
+    { id: 16, arabic: "ٱلْوَهَّابُ", transliteration: "Al-Wahhab",
+      meaning: "Le Donateur Gracieux, le Bienfaiteur",
+      use: "Celui qui accorde continuellement des cadeaux et des bénédictions sans rien attendre en retour." },
+    { id: 17, arabic: "ٱلرَّزَّاقُ", transliteration: "Ar-Razzaq",
+      meaning: "Le Pourvoyeur, le Nourricier",
+      use: "Celui qui fournit toute subsistance et provisions à toutes les créatures." },
+    { id: 18, arabic: "ٱلْفَتَّاحُ", transliteration: "Al-Fattah",
+      meaning: "L’Ouvrant, le Juge",
+      use: "Celui qui ouvre toutes les portes de succès, de provision et de guidance." },
+    { id: 19, arabic: "ٱلْعَلِيمُ", transliteration: "Al-‘Aleem",
+      meaning: "L’Omniscient, le Savant",
+      use: "Celui dont le savoir englobe tout, le passé, le présent et le futur." },
+    { id: 20, arabic: "ٱلْقَابِضُ", transliteration: "Al-Qabid",
+      meaning: "Celui qui retient, le Restrictionneur",
+      use: "Celui qui retient la subsistance ou restreint les circonstances selon Sa sagesse." },
+    { id: 21, arabic: "ٱلْبَاسِطُ", transliteration: "Al-Basit",
+      meaning: "Celui qui étend, le Dilatateur",
+      use: "Celui qui étend la subsistance et ouvre les cœurs à la foi et au savoir." },
+    { id: 22, arabic: "ٱلْخَافِضُ", transliteration: "Al-Khafid",
+      meaning: "Le Réducteur, l’Abaisseur",
+      use: "Celui qui abaisse le statut de ceux qui le méritent selon Sa justice." },
+    { id: 23, arabic: "ٱلرَّافِعُ", transliteration: "Ar-Rafi’",
+      meaning: "L’Élévateur, le Sublimateur",
+      use: "Celui qui élève le statut des croyants et augmente leur rang." },
+    { id: 24, arabic: "ٱلْمُعِزُّ", transliteration: "Al-Mu’izz",
+      meaning: "Celui qui donne l’autorité, l’Honorant",
+      use: "Celui qui accorde l’honneur, le respect et la dignité à qui Il veut." },
+    { id: 25, arabic: "ٱلْمُذِلُّ", transliteration: "Al-Mudhill",
+      meaning: "L’Humiliateur, Celui qui avilit",
+      use: "Celui qui humilie ceux qui le méritent selon Sa justice parfaite." },
+    { id: 26, arabic: "ٱلسَّمِيعُ", transliteration: "As-Sami’",
+      meaning: "L’Audient, Celui qui entend tout",
+      use: "Celui qui entend tous les sons, voix et chuchotements dans toutes les langues." },
+    { id: 27, arabic: "ٱلْبَصِيرُ", transliteration: "Al-Basir",
+      meaning: "Le Voyant, l’Observateur",
+      use: "Celui qui voit toutes choses, visibles et invisibles, apparentes et cachées." },
+    { id: 28, arabic: "ٱلْحَكَمُ", transliteration: "Al-Hakam",
+      meaning: "Le Juge, l’Arbitre",
+      use: "Celui qui juge entre toutes les créatures avec une justice parfaite." },
+    { id: 29, arabic: "ٱلْعَدْلُ", transliteration: "Al-‘Adl",
+      meaning: "Le Juste, l’Équitable",
+      use: "Celui qui est parfaitement juste et ne lèse personne, même le moins du monde." },
+    { id: 30, arabic: "ٱللَّطِيفُ", transliteration: "Al-Latif",
+      meaning: "Le Subtil, le Bienveillant",
+      use: "Celui qui est aimable, doux et gracieux dans Ses relations avec Ses serviteurs." },
+    { id: 31, arabic: "ٱلْخَبِيرُ", transliteration: "Al-Khabir",
+      meaning: "Le Connaisseur, le Parfaitement Informé",
+      use: "Celui qui est conscient de tout, y compris les moindres détails et les secrets les plus intimes." },
+    { id: 32, arabic: "ٱلْحَلِيمُ", transliteration: "Al-Halim",
+      meaning: "Le Clément, le Longanime",
+      use: "Celui qui retarde la punition et reste patient malgré la désobéissance." },
+    { id: 33, arabic: "ٱلْعَظِيمُ", transliteration: "Al-‘Azim",
+      meaning: "Le Magnifique, le Suprême",
+      use: "Celui qui est grand au-delà de toute mesure et suprêmement magnifique." },
+    { id: 34, arabic: "ٱلْغَفُورُ", transliteration: "Al-Ghafur",
+      meaning: "Le Tout-Pardonnant, le Magnanime",
+      use: "Celui qui pardonne abondamment et couvre complètement les péchés." },
+    { id: 35, arabic: "ٱلشَّكُورُ", transliteration: "Ash-Shakur",
+      meaning: "Le Très-Reconnaissant, le Gracieux",
+      use: "Celui qui apprécie et récompense même les plus petites des bonnes actions." },
+    { id: 36, arabic: "ٱلْعَلِيُّ", transliteration: "Al-‘Ali",
+      meaning: "Le Très-Haut, l’Exalté",
+      use: "Celui qui est élevé et exalté au-dessus de toute la création sous tous les aspects." },
+    { id: 37, arabic: "ٱلْكَبِيرُ", transliteration: "Al-Kabir",
+      meaning: "Le Très-Grand, le Grandiose",
+      use: "Celui qui est plus grand que tout ce qui peut être imaginé." },
+    { id: 38, arabic: "ٱلْحَفِيظُ", transliteration: "Al-Hafiz",
+      meaning: "Le Préservateur, le Protecteur",
+      use: "Celui qui préserve et protège toute la création et les œuvres de Ses serviteurs." },
+    { id: 39, arabic: "ٱلْمُقِيتُ", transliteration: "Al-Muqit",
+      meaning: "Le Soutien, le Nourricier",
+      use: "Celui qui fournit la nourriture et soutient tous les êtres vivants." },
+    { id: 40, arabic: "ٱلْحَسِيبُ", transliteration: "Al-Hasib",
+      meaning: "Le Calculateur, Celui qui suffit",
+      use: "Celui qui tient compte de toutes choses et est suffisant pour tous les besoins." },
+    { id: 41, arabic: "ٱلْجَلِيلُ", transliteration: "Al-Jalil",
+      meaning: "Le Majestueux, le Vénéré",
+      use: "Celui qui est majestueux dans chaque attribut et digne de toute vénération." },
+    { id: 42, arabic: "ٱلْكَرِيمُ", transliteration: "Al-Karim",
+      meaning: "Le Généreux, le Bienfaiteur",
+      use: "Celui qui est infiniment généreux et donne sans limite ni attente." },
+    { id: 43, arabic: "ٱلرَّقِيبُ", transliteration: "Ar-Raqib",
+      meaning: "Le Surveillant, l’Observateur",
+      use: "Celui qui surveille toutes choses et n’est jamais absent ou distrait." },
+    { id: 44, arabic: "ٱلْمُجِيبُ", transliteration: "Al-Mujib",
+      meaning: "Celui qui exauce, le Répondeur",
+      use: "Celui qui répond aux prières et exauce l’appel de ceux qui L’invoquent." },
+    { id: 45, arabic: "ٱلْوَاسِعُ", transliteration: "Al-Wasi’",
+      meaning: "L’Englobant, l’Immense",
+      use: "Celui dont le savoir, la miséricorde et la puissance n’ont pas de limites." },
+    { id: 46, arabic: "ٱلْحَكِيمُ", transliteration: "Al-Hakim",
+      meaning: "Le Sage, le Judicieux",
+      use: "Celui qui est parfaitement sage dans toutes Ses actions et décrets." },
+    { id: 47, arabic: "ٱلْوَدُودُ", transliteration: "Al-Wadud",
+      meaning: "Le Bien-Aimant, l’Affectueux",
+      use: "Celui qui aime Ses serviteurs vertueux et est aimé par eux." },
+    { id: 48, arabic: "ٱلْمَجِيدُ", transliteration: "Al-Majid",
+      meaning: "Le Glorieux, le Très-Honorable",
+      use: "Celui qui est glorieux et honorable dans tous Ses attributs." },
+    { id: 49, arabic: "ٱلْبَاعِثُ", transliteration: "Al-Ba’ith",
+      meaning: "Le Résurrecteur, Celui qui ressuscite",
+      use: "Celui qui ressuscite les morts et les élève pour qu’ils répondent de leurs actes." },
+    { id: 50, arabic: "ٱلشَّهِيدُ", transliteration: "Ash-Shahid",
+      meaning: "Le Témoin, l’Attestant",
+      use: "Celui qui témoigne de toutes choses et dont le savoir englobe tout." },
+    { id: 51, arabic: "ٱلْحَقُّ", transliteration: "Al-Haqq",
+      meaning: "La Vérité, le Réel",
+      use: "Celui qui est la vérité absolue et dont l’existence est certaine." },
+    { id: 52, arabic: "ٱلْوَكِيلُ", transliteration: "Al-Wakil",
+      meaning: "Le Tuteur, le Gérant des affaires",
+      use: "Celui sur qui on peut s’appuyer complètement pour gérer toutes les affaires." },
+    { id: 53, arabic: "ٱلْقَوِيُّ", transliteration: "Al-Qawi",
+      meaning: "Le Très-Fort, le Puissant",
+      use: "Celui qui possède une force et une puissance complètes et parfaites." },
+    { id: 54, arabic: "ٱلْمَتِينُ", transliteration: "Al-Matin",
+      meaning: "Le Ferme, l’Inébranlable",
+      use: "Celui dont la force est inépuisable et inébranlable." },
+    { id: 55, arabic: "ٱلْوَلِيُّ", transliteration: "Al-Waliyy",
+      meaning: "Le Protecteur, le Secourable",
+      use: "Celui qui est le gardien, le protecteur et le défenseur des croyants." },
+    { id: 56, arabic: "ٱلْحَمِيدُ", transliteration: "Al-Hamid",
+      meaning: "Le Très-Loué, le Digne de louanges",
+      use: "Celui qui est digne de toute louange dans toutes les situations et circonstances." },
+    { id: 57, arabic: "ٱلْمُحْصِي", transliteration: "Al-Muhsi",
+      meaning: "Le Compteur, le Dénombreur",
+      use: "Celui qui a une connaissance complète du nombre et de la mesure de toutes choses." },
+    { id: 58, arabic: "ٱلْمُبْدِئُ", transliteration: "Al-Mubdi’",
+      meaning: "L’Initiateur, le Créateur initial",
+      use: "Celui qui commence et initie la création sans précédent." },
+    { id: 59, arabic: "ٱلْمُعِيدُ", transliteration: "Al-Mu’id",
+      meaning: "Le Restaurateur, le Rétablisseur",
+      use: "Celui qui ramènera la création et la restaurera après la mort." },
+    { id: 60, arabic: "ٱلْمُحْيِي", transliteration: "Al-Muhyi",
+      meaning: "Le Donateur de vie, le Vivificateur",
+      use: "Celui qui donne la vie à tous les êtres vivants et ressuscite les morts." },
+    { id: 61, arabic: "ٱلْمُمِيتُ", transliteration: "Al-Mumit",
+      meaning: "Celui qui donne la mort, le Faucheur",
+      use: "Celui qui ordonne la mort pour toutes les créatures vivantes au moment fixé." },
+    { id: 62, arabic: "ٱلْحَيُّ", transliteration: "Al-Hayy",
+      meaning: "Le Vivant, le Vivant éternellement",
+      use: "Celui qui est éternellement vivant et ne mourra jamais ni cessera d’exister." },
+    { id: 63, arabic: "ٱلْقَيُّومُ", transliteration: "Al-Qayyum",
+      meaning: "L’Auto-Subsistant, le Soutien de l’univers",
+      use: "Celui qui est autosuffisant et dont dépend toute la création." },
+    { id: 64, arabic: "ٱلْوَاجِدُ", transliteration: "Al-Wajid",
+      meaning: "Celui qui trouve, le Percepteur",
+      use: "Celui qui trouve et perçoit toutes choses sans effort ni recherche." },
+    { id: 65, arabic: "ٱلْمَاجِدُ", transliteration: "Al-Majid",
+      meaning: "Le Noble, l’Illustre",
+      use: "Celui qui est suprêmement noble et illustre dans Sa gloire." },
+    { id: 66, arabic: "ٱلْوَاحِدُ", transliteration: "Al-Wahid",
+      meaning: "L’Unique, le Seul",
+      use: "Celui qui est absolument unique sans partenaire ni égal." },
+    { id: 67, arabic: "ٱلْأَحَدُ", transliteration: "Al-Ahad",
+      meaning: "L’Unité, l’Indivisible",
+      use: "Celui qui est indivisible et unique dans Son essence et Ses attributs." },
+    { id: 68, arabic: "ٱلصَّمَدُ", transliteration: "As-Samad",
+      meaning: "L’Éternel, l’Absolu",
+      use: "Celui qui est éternel, indépendant, et dont dépendent tous." },
+    { id: 69, arabic: "ٱلْقَادِرُ", transliteration: "Al-Qadir",
+      meaning: "Le Capable, le Puissant",
+      use: "Celui qui a le pouvoir et la capacité complets sur toutes choses." },
+    { id: 70, arabic: "ٱلْمُقْتَدِرُ", transliteration: "Al-Muqtadir",
+      meaning: "Le Tout-Puissant, le Déterminant",
+      use: "Celui qui a un pouvoir parfait pour déterminer et exécuter toutes choses." },
+    { id: 71, arabic: "ٱلْمُقَدِّمُ", transliteration: "Al-Muqaddim",
+      meaning: "Celui qui avance, le Promoteur",
+      use: "Celui qui fait avancer et promeut qui Il veut." },
+    { id: 72, arabic: "ٱلْمُؤَخِّرُ", transliteration: "Al-Mu’akhkhir",
+      meaning: "Celui qui retarde, le Posteriorisateur",
+      use: "Celui qui retarde et met en arrière qui et ce qu’Il veut." },
+    { id: 73, arabic: "ٱلْأَوَّلُ", transliteration: "Al-Awwal",
+      meaning: "Le Premier, le Commencement",
+      use: "Celui qui a existé avant toutes choses et n’a pas de commencement." },
+    { id: 74, arabic: "ٱلْآخِرُ", transliteration: "Al-Akhir",
+      meaning: "Le Dernier, la Fin",
+      use: "Celui qui reste après que toutes choses aient cessé d’exister et n’a pas de fin." },
+    { id: 75, arabic: "ٱلظَّاهِرُ", transliteration: "Az-Zahir",
+      meaning: "Le Manifeste, l’Évident",
+      use: "Celui dont l’existence est évidente à travers Ses signes et Sa création." },
+    { id: 76, arabic: "ٱلْبَاطِنُ", transliteration: "Al-Batin",
+      meaning: "Le Caché, l’Intérieur",
+      use: "Celui dont l’essence est cachée et ne peut être pleinement comprise." },
+    { id: 77, arabic: "ٱلْوَالِي", transliteration: "Al-Wali",
+      meaning: "Le Gouverneur, le Patron",
+      use: "Celui qui gouverne et gère toutes les affaires de la création." },
+    { id: 78, arabic: "ٱلْمُتَعَالِي", transliteration: "Al-Muta’ali",
+      meaning: "Le Très-Exalté, le Sublime",
+      use: "Celui qui est exalté bien au-dessus de toute imperfection ou ressemblance avec la création." },
+    { id: 79, arabic: "ٱلْبَرُّ", transliteration: "Al-Barr",
+      meaning: "La Source de bonté, le Bienfaisant",
+      use: "Celui qui est la source de toute bonté, gentillesse et droiture." },
+    { id: 80, arabic: "ٱلتَّوَّابُ", transliteration: "At-Tawwab",
+      meaning: "L’Accueillant au repentir, le Rétractant",
+      use: "Celui qui accepte continuellement le repentir et revient à Ses serviteurs avec miséricorde." },
+    { id: 81, arabic: "ٱلْمُنْتَقِمُ", transliteration: "Al-Muntaqim",
+      meaning: "Le Vengeur, le Punisseur",
+      use: "Celui qui punit justement les injustes et se venge pour les opprimés." },
+    { id: 82, arabic: "ٱلْعَفُوُّ", transliteration: "Al-‘Afuww",
+      meaning: "Le Pardonneur, l’Effaceur",
+      use: "Celui qui pardonne les péchés et les efface complètement." },
+    { id: 83, arabic: "ٱلرَّؤُوفُ", transliteration: "Ar-Ra’uf",
+      meaning: "Le Très-Doux, le Compatissant",
+      use: "Celui qui est extrêmement doux et fait preuve d’une profonde compassion envers Ses serviteurs." },
+    { id: 84, arabic: "مَالِكُ ٱلْمُلْكِ", transliteration: "Malik-ul-Mulk",
+      meaning: "Le Possesseur de la souveraineté, le Roi des rois",
+      use: "Celui qui possède toute domination et souveraineté, les donnant à qui Il veut." },
+    { id: 85, arabic: "ذُو ٱلْجَلَالِ وَٱلْإِكْرَامِ", transliteration: "Dhul-Jalali wal-Ikram",
+      meaning: "Le Seigneur de la Majesté et de la Générosité",
+      use: "Celui qui possède la majesté, la gloire et une générosité infinie." },
+    { id: 86, arabic: "ٱلْمُقْسِطُ", transliteration: "Al-Muqsit",
+      meaning: "L’Équitable, le Juste",
+      use: "Celui qui est absolument juste et établit la justice en toutes choses." },
+    { id: 87, arabic: "ٱلْجَامِعُ", transliteration: "Al-Jami’",
+      meaning: "Le Rassembleur, l’Unificateur",
+      use: "Celui qui rassemblera toute la création le Jour du Jugement." },
+    { id: 88, arabic: "ٱلْغَنِيُّ", transliteration: "Al-Ghani",
+      meaning: "Le Riche (par soi-même), le Suffisant",
+      use: "Celui qui est complètement indépendant et n’a besoin de personne ni de rien." },
+    { id: 89, arabic: "ٱلْمُغْنِي", transliteration: "Al-Mughni",
+      meaning: "Celui qui enrichit, le Donateur de richesse",
+      use: "Celui qui rend les autres riches et leur accorde la suffisance." },
+    { id: 90, arabic: "ٱلْمَانِعُ", transliteration: "Al-Mani’",
+      meaning: "Le Défenseur, Celui qui empêche",
+      use: "Celui qui empêche le mal et retient ce qui doit être retenu dans Sa sagesse." },
+    { id: 91, arabic: "ٱلضَّارُّ", transliteration: "Ad-Darr",
+      meaning: "Celui qui afflige, le Nuisible",
+      use: "Celui qui peut causer des difficultés ou des épreuves selon Sa sagesse." },
+    { id: 92, arabic: "ٱلنَّافِعُ", transliteration: "An-Nafi’",
+      meaning: "Le Bienfaiteur, le Propice",
+      use: "Celui qui crée tout ce qui est bénéfique et accorde des bienfaits à Sa création." },
+    { id: 93, arabic: "ٱلنُّورُ", transliteration: "An-Nur",
+      meaning: "La Lumière, l’Illuminateur",
+      use: "Celui qui est la lumière des cieux et de la terre et illumine les cœurs." },
+    { id: 94, arabic: "ٱلْهَادِي", transliteration: "Al-Hadi",
+      meaning: "Le Guide, le Conducteur",
+      use: "Celui qui guide Ses serviteurs vers le droit chemin et vers tout ce qui est bon." },
+    { id: 95, arabic: "ٱلْبَدِيعُ", transliteration: "Al-Badi’",
+      meaning: "L’Incomparable, le Créateur sans modèle",
+      use: "Celui qui crée de manière étonnante et sans précédent." },
+    { id: 96, arabic: "ٱلْبَاقِي", transliteration: "Al-Baqi",
+      meaning: "L’Éternel, le Permanent",
+      use: "Celui qui reste pour toujours et dont l’existence n’a pas de fin." },
+    { id: 97, arabic: "ٱلْوَارِثُ", transliteration: "Al-Warith",
+      meaning: "L’Héritier, le Successeur",
+      use: "Celui qui reste après que toute la création ait péri et hérite de tout." },
+    { id: 98, arabic: "ٱلرَّشِيدُ", transliteration: "Ar-Rashid",
+      meaning: "Le Guide vers le droit chemin, le Bien Guidé",
+      use: "Celui qui guide vers la bonne voie et est parfait dans Sa guidance." },
+    { id: 99, arabic: "ٱلصَّبُورُ", transliteration: "As-Sabur",
+      meaning: "Le Très-Patient, le Constant",
+      use: "Celui qui est suprêmement patient et ne se hâte pas de punir." }
+  ];
+
+  let deck = [];
+  let index = 0;
+  let isBack = false;
+  let firstSide = "front";
+  let unknown = [];
+  let reviewing = false;
+  let knownCount = 0;
+
+  function showSection(id) {
+    document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+    document.getElementById(id).classList.remove("hidden");
+    if (id === "setup") renderNames();
+  }
+
+  function renderNames() {
+    const list = document.getElementById("names-list");
+    list.innerHTML = names.map(n => {
+      const checked = localStorage.getItem("pick-" + n.id) !== "false";
+      return `<label><input type="checkbox" value="${n.id}" ${checked ? "checked" : ""}>
+        ${n.id}. ${n.transliteration} — ${n.meaning}</label>`;
+    }).join("");
+  }
+
+  function selectAll(value) {
+    document.querySelectorAll("#names-list input").forEach(box => box.checked = value);
+  }
+
+  function startStudy(onlyUnknown) {
+    const selected = onlyUnknown
+      ? [...unknown]
+      : [...document.querySelectorAll("#names-list input:checked")]
+          .map(box => Number(box.value))
+          .map(id => names.find(n => n.id === id));
+
+    if (!selected.length) {
+      alert("Choisis au moins une carte.");
+      return;
+    }
+
+    if (!onlyUnknown) {
+      unknown = [];
+      knownCount = 0;
+      reviewing = false;
+      document.querySelectorAll("#names-list input").forEach(box =>
+        localStorage.setItem("pick-" + box.value, String(box.checked))
+      );
+      firstSide = document.querySelector('input[name="side"]:checked').value;
+    } else {
+      reviewing = true;
+    }
+
+    deck = selected;
+    if (!reviewing && document.getElementById("shuffle").checked) shuffle(deck);
+    index = 0;
+    isBack = firstSide === "back";
+    showSection("study");
+    renderCard();
+  }
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+  }
+
+  function renderCard() {
+    if (index >= deck.length) {
+      document.getElementById("summary").textContent =
+        reviewing
+          ? `Révision terminée : ${unknown.length} carte(s) restent à revoir.`
+          : `Session terminée : ${knownCount} carte(s) indiquées comme connues, ${unknown.length} à revoir.`;
+      showSection("finish");
+      return;
+    }
+
+    const n = deck[index];
+    document.getElementById("progress").textContent =
+      `Carte ${index + 1} sur ${deck.length}` +
+      (reviewing ? " — révision des cartes à revoir" : "");
+    renderFace(n);
+  }
+
+  function renderFace(n) {
+    const card = document.getElementById("card");
+    if (!isBack) {
+      card.innerHTML = `<strong>${n.transliteration}</strong>
+        <div class="arabic" lang="ar">${n.arabic}</div>
+        <span class="muted">Appuie pour voir le verso</span>`;
+    } else {
+      card.innerHTML = `<div class="meaning">${n.meaning}</div>
+        <p>${n.use}</p>
+        <span class="muted">Appuie pour voir le recto</span>`;
+    }
+  }
+
+  function flipCard() {
+    isBack = !isBack;
+    renderFace(deck[index]);
+  }
+
+  function markCard(known) {
+    const current = deck[index];
+    if (known) {
+      knownCount++;
+      unknown = unknown.filter(n => n.id !== current.id);
+    } else if (!unknown.some(n => n.id === current.id)) {
+      unknown.push(current);
+    }
+    index++;
+    isBack = firstSide === "back";
+    renderCard();
+  }
+
+  function reviewUnknown() {
+    if (!unknown.length) {
+      alert("Bravo, aucune carte ne reste à revoir !");
+      showSection("menu");
+      return;
+    }
+    startStudy(true);
+  }
+</script>
+</body>
+</html>
